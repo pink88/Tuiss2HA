@@ -1,0 +1,24 @@
+name: Release Zip Asset
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: write
+
+jobs:
+  release-zip:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Create tuiss2ha.zip
+        working-directory: custom_components/tuiss2ha
+        run: zip -r ../../tuiss2ha.zip . -x ".*" -x "__pycache__/*"
+
+      - name: Upload tuiss2ha.zip to Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh release upload "${{ github.event.release.tag_name }}" tuiss2ha.zip --clobber
