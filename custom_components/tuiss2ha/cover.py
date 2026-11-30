@@ -114,7 +114,7 @@ async def async_setup_entry(
     # Register the set_speed service only for supported models
     for blind_entity in blinds:
         if blind_entity._blind.model in SPEED_CONTROL_SUPPORTED_MODELS:
-            _LOGGER.debug("Adding blind speed service for %s, model %s",blind_entity._blind.name, blind_entity._blind.model)
+            _LOGGER.debug("%s: Adding blind speed service for model %s", blind_entity._blind.name, blind_entity._blind.model)
             platform.async_register_entity_service(
                 "set_blind_speed", SET_BLIND_SPEED_SCHEMA, async_action_set_blind_speed
             )
@@ -413,7 +413,7 @@ class Tuiss(CoverEntity, RestoreEntity):
         try:
             await self._blind.async_move_cover(movement_direction=1, target_position=0)
         except (ConnectionTimeout, DeviceNotFound) as e:
-            _LOGGER.debug("%s failed to open with error %s.", self._attr_name, e)
+            _LOGGER.debug("%s: Failed to open with error %s.", self._attr_name, e)
             # Use translation placeholder so the frontend can localise the message
             raise HomeAssistantError(
                 translation_domain=DOMAIN,
@@ -429,7 +429,7 @@ class Tuiss(CoverEntity, RestoreEntity):
         try:
             await self._blind.async_move_cover(movement_direction=-1, target_position=100)
         except (ConnectionTimeout, DeviceNotFound) as e:
-            _LOGGER.debug("%s failed to close with error %s.", self._attr_name, e)
+            _LOGGER.debug("%s: Failed to close with error %s.", self._attr_name, e)
             # Use translation placeholder so the frontend can localise the message
             raise HomeAssistantError(
                 translation_domain=DOMAIN,
@@ -464,7 +464,7 @@ class Tuiss(CoverEntity, RestoreEntity):
                 skip_battery_check=skip_battery_check,
             )
         except (ConnectionTimeout, DeviceNotFound) as e:
-            _LOGGER.debug("%s failed to set position with error %s.", self._attr_name, e)
+            _LOGGER.debug("%s: Failed to set position with error %s.", self._attr_name, e)
             # Use translation placeholder so the frontend can localise the message
             raise HomeAssistantError(
                 translation_domain=DOMAIN,
@@ -484,7 +484,7 @@ class Tuiss(CoverEntity, RestoreEntity):
             await self._blind.stop()
         except (ConnectionTimeout, DeviceNotFound, RuntimeError) as e:
             if self._blind._moving != 0:
-                _LOGGER.debug("Failed to stop %s. Error %s", self._attr_name, e)
+                _LOGGER.debug("%s: Failed to stop. Error %s", self._attr_name, e)
                 # Use translation placeholder so the frontend can localise the message
                 raise HomeAssistantError(
                     translation_domain=DOMAIN,

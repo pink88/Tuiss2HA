@@ -88,14 +88,14 @@ class TuissTimersMixin:
 
             await self._client.stop_notify(BLIND_NOTIFY_CHARACTERISTIC)
 
-            _LOGGER.debug("Received timer ID from blind: %s", new_timer_id)
+            _LOGGER.debug("%s: Received timer ID from blind: %s", self.name, new_timer_id)
 
             if not new_timer_id:
-                _LOGGER.debug("Failed to obtain timer ID from the blind.")
+                _LOGGER.debug("%s: Failed to obtain timer ID from the blind.", self.name)
                 raise HomeAssistantError("Failed to obtain timer ID from the blind.")
 
             if int(new_timer_id) >= 17:
-                _LOGGER.debug("Maximum number of timers reached.")
+                _LOGGER.debug("%s: Maximum number of timers reached.", self.name)
                 raise HomeAssistantError(
                     translation_domain=DOMAIN,
                     translation_key="max_timers_reached",

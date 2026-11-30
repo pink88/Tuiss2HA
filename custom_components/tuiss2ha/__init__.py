@@ -132,17 +132,17 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
                     clean_connections.add((dr.CONNECTION_BLUETOOTH, dr.format_mac(conn_val)))
 
             if clean_connections != device.connections:
-                _LOGGER.debug("Cleaning up device connections for %s", blind.name)
+                _LOGGER.debug("%s: Cleaning up device connections", blind.name)
                 device_registry.async_update_device(
                     device.id, new_connections=clean_connections
                 )
         
         #add missing unique_ids TO DEPRICATE IN FUTURE RELEASE
         if entry.unique_id is None:
-            _LOGGER.debug("Attempting to set UID for %s to %s", entry.data["name"],entry.data["host"])
+            _LOGGER.debug("%s: Attempting to set UID to %s", blind.name, entry.data["host"])
             hass.config_entries.async_update_entry(entry, unique_id = entry.data["host"])
         else:
-            _LOGGER.debug("Skipping, UID already set for %s.", entry.data["name"])
+            _LOGGER.debug("%s: Skipping, UID already set.", blind.name)
         
         if not entry.options:
             hass.config_entries.async_update_entry(
@@ -157,7 +157,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
 
         #only attempt to get the current position of the blind on boot if required. Required when using tuiss app or bluetooth remotes
         blind._position_on_restart = entry.options.get("blind_restart_position", False)
-        _LOGGER.debug("Getting the blind position for %s if %s set TRUE",blind.name, blind._position_on_restart)
+        _LOGGER.debug("%s: Getting the blind position if %s set TRUE", blind.name, blind._position_on_restart)
 
         # Seed blind state from options at boot. update_listener only fires on
         # option CHANGES — without seeding here, _blind_speed stays None until
@@ -264,7 +264,7 @@ async def update_listener(hass: HomeAssistant, entry: ConfigEntry):
             b._battery_check_days = battery_days
             b.publish_updates()  # Notify sensors of the change
         except (AttributeError, TypeError) as e:
-            _LOGGER.debug("Failed to apply battery_check_days to blind %s: %s", getattr(b, "name", "unknown"), e)
+            _LOGGER.debug("%s: Failed to apply battery_check_days: %s", getattr(b, "name", "unknown"), e)
 
     # Retrieve the updated option value for speed
     new_blind_speed = entry.options.get(OPT_BLIND_SPEED, DEFAULT_BLIND_SPEED)
@@ -273,7 +273,8 @@ async def update_listener(hass: HomeAssistant, entry: ConfigEntry):
     # If the blind model does not support speed control, ignore speed option changes
     if blind_device.model not in SPEED_CONTROL_SUPPORTED_MODELS:
         _LOGGER.debug(
-            "Model %s does not support speed control; ignoring blind_speed option for %s",
+            "%s: Model %s does not support speed control; ignoring blind_speed option for %s",
+            blind_device.name,
             blind_device.model,
             entry.entry_id,
         )
@@ -281,11 +282,12 @@ async def update_listener(hass: HomeAssistant, entry: ConfigEntry):
 
     # Check if the speed actually changed
     if new_blind_speed == current_blind_speed:
-        _LOGGER.debug("Blind speed option did not change for %s", entry.entry_id)
+        _LOGGER.debug("%s: Blind speed option did not change for %s", blind_device.name, entry.entry_id)
         return
 
     _LOGGER.debug(
-        "Blind speed changed from %s to %s",
+        "%s: Blind speed changed from %s to %s",
+        blind_device.name,
         current_blind_speed,
         new_blind_speed,
     )

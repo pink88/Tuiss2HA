@@ -190,7 +190,7 @@ class TuissBlind(TuissLimitsMixin, TuissTimersMixin, TuissPresetsMixin):
 
         # check if the device not loaded at boot and retry a connection
         while self._ble_device is None and rediscover_attempts < self._restart_attempts:
-            _LOGGER.debug("Unable to find device %s, attempting rediscovery", self.name)
+            _LOGGER.debug("%s: Unable to find device, attempting rediscovery", self.name)
             self._ble_device = bluetooth.async_ble_device_from_address(
                 self.hub._hass, self.host, connectable=True
             )
@@ -220,7 +220,7 @@ class TuissBlind(TuissLimitsMixin, TuissTimersMixin, TuissPresetsMixin):
             if fresh:
                 self._ble_device = fresh
             _LOGGER.debug(
-                "%s %s: Attempting Connection to blind. Retry count: %d of %d",
+                "%s: %s: Attempting Connection to blind. Retry count: %d of %d",
                 self.name,
                 self._ble_device,
                 retry_count,
@@ -292,7 +292,7 @@ class TuissBlind(TuissLimitsMixin, TuissTimersMixin, TuissPresetsMixin):
             )
         except (BleakError, asyncio.TimeoutError) as e:
             self._last_connection_error = f"{dt_util.now().strftime('%Y-%m-%d %H:%M:%S')}: {e}"
-            _LOGGER.debug("Failed to connect to blind: %s", e)
+            _LOGGER.debug("%s: Failed to connect to blind: %s", self.name, e)
         except Exception as e:
             self._last_connection_error = f"{dt_util.now().strftime('%Y-%m-%d %H:%M:%S')}: {type(e).__name__}: {e}"
             _LOGGER.debug("%s: Unexpected error during connect: %s", self.name, e)
@@ -612,7 +612,7 @@ class TuissBlind(TuissLimitsMixin, TuissTimersMixin, TuissPresetsMixin):
         """Send the command to the blind."""
         if self._client and self._client.is_connected:
             _LOGGER.debug(
-                "%s (%s) connected state is %s",
+                "%s: (%s) connected state is %s",
                 self.name,
                 self._ble_device,
                 self._client.is_connected,
@@ -730,7 +730,7 @@ class TuissBlind(TuissLimitsMixin, TuissTimersMixin, TuissPresetsMixin):
         _LOGGER.debug("%s: Entering async_move_cover. Locked: %s", self.name, self._locked)
         if self._locked:
             _LOGGER.debug(
-                "%s is locked, please wait for currrent command to complete and then try again.",
+                "%s: Blind is locked, please wait for currrent command to complete and then try again.",
                 self.name,
             )
             raise HomeAssistantError(

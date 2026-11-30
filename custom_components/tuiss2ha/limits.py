@@ -57,10 +57,10 @@ class TuissLimitsMixin:
     async def limits_initialise(self) -> None:
         """Initialise the limit configuration by connecting to the blind."""
         self.limits_heartbeat_stop()
-        _LOGGER.debug("Starting Limits Config. Attempting Connection")
+        _LOGGER.debug("%s: Starting Limits Config. Attempting Connection", self.name)
         await self.ensure_connected()
 
-        _LOGGER.debug("Sending initialisation commands")
+        _LOGGER.debug("%s: Sending initialisation commands", self.name)
         await self.send_command(UUID, bytes.fromhex(INITIALIZATION_MESSAGE))
         await self.send_command(UUID, bytes.fromhex(CMD_LIMITS_INIT_2))
 
@@ -71,7 +71,7 @@ class TuissLimitsMixin:
         if not start_heartbeat:
             self.limits_heartbeat_stop()
         if not self._client or not self._client.is_connected:
-            _LOGGER.debug("Connection lost, limits command failed")
+            _LOGGER.debug("%s: Connection lost, limits command failed", self.name)
             return
         await self.send_command(UUID, bytes.fromhex(command_hex))
         if start_heartbeat:
@@ -79,35 +79,35 @@ class TuissLimitsMixin:
 
     async def limits_step_up(self) -> None:
         """Move the blind up incrementally for manual positioning."""
-        _LOGGER.debug("Stepping up")
+        _LOGGER.debug("%s: Stepping up", self.name)
         await self._async_send_limit_command(CMD_LIMITS_STEP_UP)
 
     async def limits_step_down(self) -> None:
         """Move the blind down incrementally for manual positioning."""
-        _LOGGER.debug("Stepping down")
+        _LOGGER.debug("%s: Stepping down", self.name)
         await self._async_send_limit_command(CMD_LIMITS_STEP_DOWN)
 
     async def limits_move_up(self) -> None:
         """Move the blind up continuously for manual positioning."""
-        _LOGGER.debug("Moving up")
+        _LOGGER.debug("%s: Moving up", self.name)
         await self._async_send_limit_command(CMD_LIMITS_MOVE_UP, start_heartbeat=True)
 
     async def limits_move_down(self) -> None:
         """Move the blind down continuously for manual positioning."""
-        _LOGGER.debug("Moving down")
+        _LOGGER.debug("%s: Moving down", self.name)
         await self._async_send_limit_command(CMD_LIMITS_MOVE_DOWN, start_heartbeat=True)
 
     async def limits_stop(self) -> None:
         """Stop the blind movement."""
-        _LOGGER.debug("Stopping movement")
+        _LOGGER.debug("%s: Stopping movement", self.name)
         await self._async_send_limit_command(CMD_STOP)
 
     async def limits_set(self) -> None:
         """Sets the limit."""
         self.limits_heartbeat_stop()
         if not self._client or not self._client.is_connected:
-            _LOGGER.debug("Connection lost, limits set up failed")
+            _LOGGER.debug("%s: Connection lost, limits set up failed", self.name)
             return
-        _LOGGER.debug("Setting the limit")
+        _LOGGER.debug("%s: Setting the limit", self.name)
         await self.send_command(UUID, bytes.fromhex(CMD_STOP))
         await self.send_command(UUID, bytes.fromhex(CMD_LIMITS_SET))

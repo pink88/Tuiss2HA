@@ -79,7 +79,7 @@ class ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
 
         host = user_input[CONF_BLIND_HOST].upper()
 
-        _LOGGER.debug("Starting user initiated flow")
+        _LOGGER.debug("%s: Starting user initiated flow", user_input[CONF_BLIND_NAME])
         # Check if a discovery flow is already in progress for this device
         for progress_flow in self.hass.config_entries.flow.async_progress():
             if (
@@ -110,7 +110,7 @@ class ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             _LOGGER.exception("Unexpected exception: %s", exc)
             errors["base"] = "unknown"
         else:
-            _LOGGER.debug("Creating entry for %s", user_input[CONF_BLIND_HOST])
+            _LOGGER.debug("%s: Creating entry for %s", user_input[CONF_BLIND_NAME], user_input[CONF_BLIND_HOST])
             user_input[CONF_BLIND_HOST] = user_input[CONF_BLIND_HOST].upper()
             return self.async_create_entry(title=_title, data=user_input)
 
@@ -126,7 +126,7 @@ class ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         self, discovery_info: BluetoothServiceInfoBleak
     ) -> FlowResult:
         """Handle the bluetooth discovery step."""
-        _LOGGER.debug("Discovered bluetooth device: %s", discovery_info.as_dict())
+        _LOGGER.debug("%s: Discovered bluetooth device: %s", discovery_info.name, discovery_info.as_dict())
         await self.async_set_unique_id(discovery_info.address)
         self._abort_if_unique_id_configured()
 
@@ -138,18 +138,18 @@ class ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
     async def async_step_confirm(
         self, user_input: dict[str, Any] | None = None
     ) -> FlowResult:
-        _LOGGER.debug("Ready to add the device %s", self._discovery_info.address)
+        _LOGGER.debug("%s: Ready to add the device %s", self._discovery_info.name, self._discovery_info.address)
 
         if user_input is not None:
             _LOGGER.debug(
-                "Ready to add the device %s, %s",
-                self._discovery_info.address,
+                "%s: Ready to add the device %s",
                 user_input[CONF_BLIND_NAME],
+                self._discovery_info.address,
             )
             user_input[CONF_BLIND_HOST] = self._discovery_info.address
             _title = await validate_input(self.hass, user_input)
 
-            _LOGGER.debug("Creating the entry for %s", user_input[CONF_BLIND_NAME])
+            _LOGGER.debug("%s: Creating the entry", user_input[CONF_BLIND_NAME])
             return self.async_create_entry(title=_title, data=user_input)
 
         return self.async_show_form(

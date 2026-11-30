@@ -34,7 +34,7 @@ async def async_setup_entry(
 ) -> None:
     """Set up the sensor platform."""
     hub = hass.data[DOMAIN][config_entry.entry_id]
-    _LOGGER.debug("Setting up sensor platform for config entry: %s", config_entry.entry_id)
+    _LOGGER.debug("%s: Setting up sensor platform for config entry: %s", hub.name, config_entry.entry_id)
     
     # Clean up orphaned timer entities from the registry
     registry = er.async_get(hass)
@@ -48,7 +48,7 @@ async def async_setup_entry(
                     timer_exists = True
                     break
             if not timer_exists:
-                _LOGGER.debug("Removing orphaned timer entity: %s", entry.entity_id)
+                _LOGGER.debug("%s: Removing orphaned timer entity: %s", hub.name, entry.entity_id)
                 registry.async_remove(entry.entity_id)
     
     # 1. Add sensors for timers that already exist in storage
@@ -56,7 +56,7 @@ async def async_setup_entry(
         existing_sensors = []
         for timer_id in blind.timers:
             existing_sensors.append(TuissTimerSensor(blind, timer_id))
-            _LOGGER.debug("Adding existing timer sensor %s for blind %s", timer_id, blind.blind_id)
+            _LOGGER.debug("%s: Adding existing timer sensor %s for blind %s", blind.name, timer_id, blind.blind_id)
         if existing_sensors:
             async_add_entities(existing_sensors)
 
@@ -78,7 +78,7 @@ async def async_setup_entry(
             @callback
             def async_add_timer_sensor(timer_id: str) -> None:
                 """Add a new timer sensor dynamically."""
-                _LOGGER.debug("Dynamically adding new timer sensor %s for blind %s", timer_id, current_blind.blind_id)
+                _LOGGER.debug("%s: Dynamically adding new timer sensor %s for blind %s", current_blind.name, timer_id, current_blind.blind_id)
                 async_add_entities([TuissTimerSensor(current_blind, timer_id)])
             return async_add_timer_sensor
 
@@ -186,7 +186,7 @@ class TuissTimerSensor(SensorEntity):
             self._attr_native_value = "Unknown"
             self._attr_extra_state_attributes = {}
             
-        _LOGGER.debug("Initialized TuissTimerSensor %s with name: %s", self._attr_unique_id, self._attr_name)
+        _LOGGER.debug("%s: Initialized TuissTimerSensor %s with name: %s", self._blind.name, self._attr_unique_id, self._attr_name)
 
     @property
     def device_info(self) -> DeviceInfo:
@@ -198,12 +198,12 @@ class TuissTimerSensor(SensorEntity):
     async def async_added_to_hass(self) -> None:
         """Run when entity about to be added."""
         await super().async_added_to_hass()
-        _LOGGER.debug("TuissTimerSensor added to HA: %s (Entity ID: %s)", self._attr_name, self.entity_id)
+        _LOGGER.debug("%s: TuissTimerSensor added to HA: %s (Entity ID: %s)", self._blind.name, self._attr_name, self.entity_id)
         
         @callback
         def handle_delete() -> None:
             """Remove the entity from HA."""
-            _LOGGER.debug("Delete event received for timer sensor: %s", self.entity_id)
+            _LOGGER.debug("%s: Delete event received for timer sensor: %s", self._blind.name, self.entity_id)
             self.hass.async_create_task(self._async_remove_self())
             
         self.async_on_remove(
@@ -216,7 +216,7 @@ class TuissTimerSensor(SensorEntity):
 
     async def _async_remove_self(self) -> None:
         """Remove this entity from the entity registry and state machine."""
-        _LOGGER.debug("Starting removal of timer sensor: %s", self.entity_id)
+        _LOGGER.debug("%s: Starting removal of timer sensor: %s", self._blind.name, self.entity_id)
         if self.registry_entry:
             registry = er.async_get(self.hass)
             registry.async_remove(self.entity_id)
