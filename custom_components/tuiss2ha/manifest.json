@@ -21,6 +21,7 @@
     },
     {
       "local_name": "TS5101",
+      "manufacturer_id": 89,
       "connectable": true
     },
     {
