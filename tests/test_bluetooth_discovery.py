@@ -21,7 +21,7 @@ class TestBluetoothDiscovery(unittest.TestCase):
 
     def test_verified_models_require_manufacturer_id(self):
         """Name-only rules must not admit unrelated BLE advertisements."""
-        for model in ("TS2600", "TS2900", "TS5001"):
+        for model in ("TS2600", "TS2900", "TS5001", "TS5101"):
             with self.subTest(model=model):
                 self.assertEqual(
                     [rule for rule in self.matchers if rule.get("local_name") == model],
@@ -36,7 +36,7 @@ class TestBluetoothDiscovery(unittest.TestCase):
 
     def test_unverified_models_keep_existing_discovery(self):
         """Do not restrict models without confirmed advertisement evidence."""
-        for model in ("TS3000", "TS5101", "TS5200", "TS5300"):
+        for model in ("TS3000", "TS5200", "TS5300"):
             with self.subTest(model=model):
                 self.assertEqual(
                     [rule for rule in self.matchers if rule.get("local_name") == model],
