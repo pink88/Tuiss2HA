@@ -42,6 +42,9 @@
   "dependencies": [
     "bluetooth_adapters"
   ],
+  "categories": [
+    "blinds_curtains"
+  ],
   "documentation": "https://github.com/pink88/Tuiss2HA",
   "iot_class": "assumed_state",
   "issue_tracker": "https://github.com/pink88/Tuiss2HA/issues",
