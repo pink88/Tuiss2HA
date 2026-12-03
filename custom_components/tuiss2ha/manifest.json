@@ -35,15 +35,15 @@
       "connectable": true
     }
   ],
+  "categories": [
+    "blinds_curtains"
+  ],
   "codeowners": [
     "@pink88"
   ],
   "config_flow": true,
   "dependencies": [
     "bluetooth_adapters"
-  ],
-  "categories": [
-    "blinds_curtains"
   ],
   "documentation": "https://github.com/pink88/Tuiss2HA",
   "iot_class": "assumed_state",
