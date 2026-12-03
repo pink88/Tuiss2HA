@@ -16,10 +16,12 @@
     },
     {
       "local_name": "TS5001",
+      "manufacturer_id": 89,
       "connectable": true
     },
     {
       "local_name": "TS5101",
+      "manufacturer_id": 89,
       "connectable": true
     },
     {
@@ -28,10 +30,12 @@
     },
     {
       "local_name": "TS2600",
+      "manufacturer_id": 89,
       "connectable": true
     },
     {
       "local_name": "TS2900",
+      "manufacturer_id": 89,
       "connectable": true
     }
   ],
